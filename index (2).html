@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RakshakAI — Emergency Response</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+<style>
+:root {
+  --bg: #070E0E;
+  --bg2: #0C1A1A;
+  --bg3: #0F2020;
+  --surface: #122A2A;
+  --surface2: #163333;
+  --border: rgba(0,220,180,0.10);
+  --border2: rgba(0,220,180,0.18);
+  --teal: #00C4A0;
+  --teal2: #00E0B8;
+  --teal-dim: rgba(0,196,160,0.12);
+  --teal-glow: rgba(0,224,184,0.25);
+  --orange: #FF7A2F;
+  --orange2: #FF9355;
+  --orange-dim: rgba(255,122,47,0.12);
+  --green: #00CC7A;
+  --green-dim: rgba(0,204,122,0.12);
+  --text: #E8F5F3;
+  --text2: #89B5AF;
+  --text3: #4E7A74;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --r: 10px;
+  --r-lg: 14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.app {
+  display: flex;
+  width: 900px;
+  height: 620px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border2);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(0,196,160,0.06);
+  position: relative;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,196,160,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.sidebar-header {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #00C4A0, #009E82);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,196,160,0.3);
+}
+.logo-icon i { color: #fff; font-size: 18px; }
+.logo-name {
+  font-family: var(--font-head);
+  font-size: 16px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; letter-spacing: 0.04em; }
+
+.nav { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nav-section-label {
+  font-size: 10px; font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  padding: 0 8px; margin: 10px 0 6px;
+  text-transform: uppercase;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13px; font-weight: 400;
+  color: var(--text2);
+  transition: all 0.18s ease;
+  position: relative;
+}
+.nav-item:hover { background: var(--teal-dim); color: var(--text); }
+.nav-item.active {
+  background: linear-gradient(120deg, rgba(0,196,160,0.18), rgba(0,196,160,0.08));
+  color: var(--teal2);
+  border: 1px solid rgba(0,196,160,0.2);
+}
+.nav-item.active i { color: var(--teal); }
+.nav-item i { font-size: 17px; opacity: 0.85; }
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--orange);
+  color: #fff;
+  line-height: 1.4;
+}
+
+.sidebar-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+}
+.system-status {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; color: var(--text3);
+}
+.pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(0,204,122,0.5);
+  animation: pulse-ring 2s ease infinite;
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(0,204,122,0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(0,204,122,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,204,122,0); }
+}
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+
+.topbar {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(7,14,14,0.9);
+  backdrop-filter: blur(10px);
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-title {
+  font-family: var(--font-head);
+  font-size: 14px; font-weight: 600;
+  color: var(--text);
+}
+.topbar-sep { color: var(--border2); font-size: 16px; }
+.status-chip {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--green);
+  background: var(--green-dim);
+  padding: 3px 9px; border-radius: 99px;
+  border: 1px solid rgba(0,204,122,0.2);
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.tb-btn {
+  font-size: 12px; font-family: var(--font-body);
+  padding: 5px 11px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  cursor: pointer;
+  color: var(--text2);
+  background: var(--surface);
+  display: flex; align-items: center; gap: 5px;
+  transition: all 0.15s;
+}
+.tb-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-dim); }
+
+/* ── SCREENS ── */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.screen { display: none; height: 100%; flex-direction: column; overflow-y: auto; }
+.screen.active { display: flex; animation: fadeSlide 0.25s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ═══════════════ DASHBOARD ═══════════════ */
+.dashboard { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+  position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--teal);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.stat-card:hover { border-color: var(--border2); }
+.stat-card:hover::after { opacity: 1; }
+.stat-val {
+  font-family: var(--font-head);
+  font-size: 22px; font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 5px; letter-spacing: 0.02em; }
+.stat-delta {
+  font-size: 10px; color: var(--green);
+  margin-top: 4px;
+  display: flex; align-items: center; gap: 3px;
+}
+
+.map-section {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.map-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+}
+.map-title {
+  font-family: var(--font-head);
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  display: flex; align-items: center; gap: 7px;
+}
+.map-title i { color: var(--teal); font-size: 15px; }
+.live-chip {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--teal);
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,196,160,0.2);
+  padding: 3px 10px; border-radius: 99px;
+  cursor: pointer;
+}
+.live-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); animation: blink 1s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.map-body {
+  height: 188px;
+  background: linear-gradient(160deg, #071515 0%, #0A1E1E 50%, #071A1A 100%);
+  position: relative; overflow: hidden;
+}
+.map-grid { position: absolute; inset: 0; }
+.road-h {
+  position: absolute; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,196,160,0.25), transparent);
+  left: 0; right: 0;
+}
+.road-v {
+  position: absolute; width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(0,196,160,0.25), transparent);
+  top: 0; bottom: 0;
+}
+.map-overlay-label {
+  position: absolute;
+  font-size: 9px; font-family: var(--font-head);
+  color: rgba(0,196,160,0.3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.incident-dot {
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 2px solid rgba(255,122,47,0.5);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.incident-dot::after {
+  content: '';
+  position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--orange);
+  opacity: 0;
+  animation: ripple 1.8s ease infinite;
+}
+.incident-dot:hover { transform: scale(1.2); }
+@keyframes ripple { 0%{transform:scale(0.8);opacity:0.6} 100%{transform:scale(1.8);opacity:0} }
+
+.hospital-dot {
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid rgba(0,196,160,0.4);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s;
+  box-shadow: 0 0 8px rgba(0,196,160,0.3);
+}
+.hospital-dot:hover { transform: scale(1.15); }
+.hospital-dot::before { content: '+'; font-size: 10px; font-weight: 700; color: #fff; line-height: 1; }
+
+.ambulance-dot {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid rgba(0,204,122,0.4);
+  box-shadow: 0 0 6px rgba(0,204,122,0.4);
+}
+.route-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+  opacity: 0.5;
+  transform-origin: left center;
+}
+.map-legend {
+  position: absolute; bottom: 10px; right: 10px;
+  background: rgba(7,14,14,0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.map-tooltip {
+  position: absolute;
+  background: rgba(7,14,14,0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11px; color: var(--text);
+  pointer-events: none; display: none;
+  z-index: 20; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  line-height: 1.6;
+}
+
+.alert-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.alert-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  background: var(--surface);
+  transition: border-color 0.2s;
+  position: relative; overflow: hidden;
+}
+.alert-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--orange);
+}
+.alert-card:hover { border-color: var(--border2); }
+.alert-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.alert-title {
+  font-family: var(--font-head);
+  font-size: 12px; font-weight: 600;
+  color: var(--text);
+  display: flex; align-items: center; gap: 5px;
+}
+.alert-title i { color: var(--orange); font-size: 14px; }
+.time-badge {
+  font-size: 10px; padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--surface2);
+  color: var(--text3);
+  border: 1px solid var(--border);
+}
+.alert-body { font-size: 12px; color: var(--text2); line-height: 1.55; }
+.alert-status {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 8px; font-size: 11px; color: var(--green);
+  font-weight: 500;
+}
+
+/* ═══════════════ SOS SCREEN ═══════════════ */
+.sos-screen { padding: 18px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+.sos-location-bar {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+}
+.loc-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text2);
+  margin-bottom: 9px;
+}
+.loc-row i { color: var(--teal); font-size: 16px; }
+.loc-row strong { color: var(--text); font-weight: 500; }
+.loc-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.loc-chip {
+  font-size: 11px; padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--teal-dim);
+  color: var(--teal);
+  border: 1px solid rgba(0,196,160,0.2);
+}
+
+.sos-btn-area { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0 4px; }
+.sos-btn-ring {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.sos-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,122,47,0.2);
+}
+.sos-ring-1 { width: 160px; height: 160px; animation: sos-pulse 2s ease infinite; }
+.sos-ring-2 { width: 148px; height: 148px; animation: sos-pulse 2s 0.4s ease infinite; }
+@keyframes sos-pulse {
+  0%,100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.04); }
+}
+.sos-btn {
+  width: 128px; height: 128px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #FF8C45, #FF6010);
+  border: none; cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px;
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 30px rgba(255,122,47,0.4), 0 0 0 0 rgba(255,122,47,0.2);
+  position: relative; z-index: 2;
+}
+.sos-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 12px 40px rgba(255,122,47,0.5), 0 0 0 12px rgba(255,122,47,0.08);
+}
+.sos-btn:active { transform: scale(0.97); }
+.sos-btn i { color: #fff; font-size: 34px; }
+.sos-btn-label { color: #fff; font-size: 14px; font-weight: 700; font-family: var(--font-head); letter-spacing: 0.05em; }
+.sos-hint { font-size: 12px; color: var(--text3); }
+
+.sos-modes { width: 100%; display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.mode-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.mode-card:hover { border-color: var(--teal); background: var(--teal-dim); }
+.mode-card.selected { border-color: var(--teal); background: var(--teal-dim); }
+.mode-card i { font-size: 22px; color: var(--teal); margin-bottom: 5px; display: block; }
+.mode-title { font-family: var(--font-head); font-size: 12px; font-weight: 600; color: var(--text); }
+.mode-desc { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.vahan-box {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 13px 14px;
+}
+.vahan-title {
+  font-family: var(--font-head);
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.vahan-title i { color: var(--teal); font-size: 16px; }
+.vahan-row { display: flex; gap: 8px; }
+.vahan-row input {
+  flex: 1; padding: 9px 12px;
+  font-size: 13px; font-family: var(--font-head);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg2);
+  color: var(--text);
+  outline: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: border-color 0.15s;
+}
+.vahan-row input::placeholder { color: var(--text3); font-family: var(--font-body); letter-spacing: 0; }
+.vahan-row input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
+.vahan-btn {
+  padding: 9px 16px;
+  background: var(--teal);
+  color: var(--bg);
+  border: none;
+  border-radius: var(--r);
+  font-size: 13px; font-weight: 600;
+  font-family: var(--font-head);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.vahan-btn:hover { background: var(--teal2); }
+.vahan-result {
+  margin-top: 10px; padding: 10px 12px;
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,196,160,0.2);
+  border-radius: var(--r);
+  font-size: 12px; color: var(--text2);
+  display: none; line-height: 1.6;
+}
+
+/* ═══════════════ FIRST AID ═══════════════ */
+.firstaid-screen { padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+
+.fa-heading { font-size: 13px; color: var(--text3); }
+.injury-select { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.inj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s;
+}
+.inj-card:hover { border-color: var(--teal); background: var(--teal-dim); }
+.inj-card.selected { border-color: var(--teal); background: var(--teal-dim); box-shadow: 0 0 0 1px var(--teal); }
+.inj-card i { font-size: 22px; color: var(--teal); display: block; margin-bottom: 6px; }
+.inj-card span { font-size: 12px; font-weight: 500; color: var(--text); font-family: var(--font-head); }
+
+.steps-container {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  flex: 1;
+}
+.steps-header {
+  padding: 11px 14px;
+  background: linear-gradient(120deg, var(--surface2), var(--surface));
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.steps-header-title { font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--text); }
+.steps-hint { font-size: 11px; color: var(--text3); }
+
+.steps-list { padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; }
+.step-item {
+  display: flex; gap: 11px; align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.step-item:hover { border-color: var(--teal); background: var(--teal-dim); }
+.step-item.step-done { background: var(--green-dim); border-color: rgba(0,204,122,0.25); }
+.step-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--bg);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-head);
+  transition: all 0.18s;
+}
+.step-done .step-num { background: var(--green); }
+.step-text { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.4; }
+.step-sub { font-size: 11px; color: var(--text3); margin-top: 3px; line-height: 1.45; }
+
+.disclaimer {
+  font-size: 11px; color: var(--text3);
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+.disclaimer i { color: var(--orange); font-size: 13px; flex-shrink: 0; }
+
+/* ═══════════════ SOS OVERLAY ═══════════════ */
+.sos-overlay {
+  display: none;
+  position: absolute; inset: 0;
+  background: rgba(4,10,10,0.88);
+  backdrop-filter: blur(12px);
+  align-items: center; justify-content: center;
+  z-index: 100;
+  border-radius: 18px;
+}
+.sos-modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 26px;
+  max-width: 380px; width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  animation: fadeSlide 0.3s ease;
+}
+.sos-modal-icon {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #FF8C45, #FF6010);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+  box-shadow: 0 8px 24px rgba(255,122,47,0.35);
+}
+.sos-modal-icon i { color: #fff; font-size: 28px; }
+.sos-modal-title {
+  font-family: var(--font-head);
+  font-size: 17px; font-weight: 700;
+  color: var(--text); margin-bottom: 4px;
+}
+.sos-modal-sub { font-size: 12px; color: var(--text3); margin-bottom: 16px; }
+.sos-steps-display { text-align: left; display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+.sos-step-row {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px; color: var(--text);
+  animation: fadeIn 0.3s ease;
+  line-height: 1.45;
+}
+.sos-step-row i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.close-btn {
+  padding: 9px 28px;
+  background: var(--teal);
+  color: var(--bg);
+  border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 700;
+  font-family: var(--font-head);
+  cursor: pointer; transition: all 0.15s;
+}
+.close-btn:hover { background: var(--teal2); }
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+</style>
+</head>
+<body>
+
+<h1 class="sr-only">RakshakAI — AI-powered road accident emergency response system</h1>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-shield-check"></i></div>
+        <div>
+          <div class="logo-name">RakshakAI</div>
+          <div class="logo-sub">Emergency Response</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="switchScreen('dashboard',this)">
+        <i class="ti ti-layout-dashboard"></i>Dashboard<span class="nav-badge">2</span>
+      </div>
+      <div class="nav-item" onclick="switchScreen('sos',this)">
+        <i class="ti ti-sos"></i>SOS Trigger
+      </div>
+      <div class="nav-item" onclick="switchScreen('firstaid',this)">
+        <i class="ti ti-first-aid-kit"></i>First Aid Guide
+      </div>
+      <div class="nav-section-label">System</div>
+      <div class="nav-item"><i class="ti ti-building-hospital"></i>Hospitals</div>
+      <div class="nav-item"><i class="ti ti-ambulance"></i>Ambulances</div>
+      <div class="nav-item"><i class="ti ti-settings"></i>Settings</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <div class="pulse-dot"></div>
+        All systems operational
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="status-chip"><div class="pulse-dot" style="width:6px;height:6px"></div>Active</div>
+        <span class="topbar-sep">|</span>
+        <span class="topbar-title" id="topbar-title">Live Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-btn"><i class="ti ti-bell" style="font-size:14px"></i>Alerts</div>
+        <div class="tb-btn"><i class="ti ti-map-pin" style="font-size:14px"></i>Delhi NCR</div>
+      </div>
+    </div>
+
+    <div class="screens">
+
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="dashboard">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-val" style="color:var(--orange)">2</div>
+              <div class="stat-label">Active incidents</div>
+              <div class="stat-delta"><i class="ti ti-arrow-up" style="font-size:10px"></i>1 new</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" style="color:var(--teal)">4</div>
+              <div class="stat-label">Ambulances en route</div>
+              <div class="stat-delta"><i class="ti ti-check" style="font-size:10px"></i>All active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" style="color:var(--green)">8 min</div>
+              <div class="stat-label">Avg response time</div>
+              <div class="stat-delta"><i class="ti ti-arrow-down" style="font-size:10px"></i>2 min faster</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">12</div>
+              <div class="stat-label">Resolved today</div>
+              <div class="stat-delta" style="color:var(--text3)">Since 00:00</div>
+            </div>
+          </div>
+
+          <div class="map-section">
+            <div class="map-header">
+              <div class="map-title"><i class="ti ti-map"></i>Live Incident Map — Delhi NCR</div>
+              <div class="live-chip"><div class="dot"></div>Live feed</div>
+            </div>
+            <div class="map-body" id="map-body">
+              <div class="map-grid">
+                <div class="road-h" style="top:30%"></div>
+                <div class="road-h" style="top:52%"></div>
+                <div class="road-h" style="top:72%"></div>
+                <div class="road-v" style="left:25%"></div>
+                <div class="road-v" style="left:50%"></div>
+                <div class="road-v" style="left:75%"></div>
+              </div>
+              <div class="map-overlay-label" style="top:10px;left:12px">Delhi NCR — Live</div>
+
+              <!-- Route lines -->
+              <div style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none">
+                <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.35">
+                  <line x1="28%" y1="28%" x2="42%" y2="48%" stroke="#00C4A0" stroke-width="1.5" stroke-dasharray="4,3"/>
+                  <line x1="55%" y1="65%" x2="65%" y2="30%" stroke="#00C4A0" stroke-width="1.5" stroke-dasharray="4,3"/>
+                </svg>
+              </div>
+
+              <div class="incident-dot" style="top:46%;left:41%"
+                onmouseenter="showTip(event,'🔴 NH-48, Gurgaon\nSeverity: Critical\nSOS: 4 min ago')"
+                onmouseleave="hideTip()"></div>
+              <div class="incident-dot" style="top:28%;left:65%;width:14px;height:14px"
+                onmouseenter="showTip(event,'🟠 Ring Road, Delhi\nSeverity: Moderate\nSOS: 11 min ago')"
+                onmouseleave="hideTip()"></div>
+
+              <div class="hospital-dot" style="top:26%;left:27%"
+                onmouseenter="showTip(event,'🏥 AIIMS Delhi\nTrauma: Available\nDist: 3.2 km')"
+                onmouseleave="hideTip()"></div>
+              <div class="hospital-dot" style="top:63%;left:54%"
+                onmouseenter="showTip(event,'🏥 Medanta Gurgaon\nTrauma: Available\nDist: 2.1 km')"
+                onmouseleave="hideTip()"></div>
+              <div class="hospital-dot" style="top:19%;left:72%"
+                onmouseenter="showTip(event,'🏥 Fortis Vasant Kunj\nTrauma: Available\nDist: 4.8 km')"
+                onmouseleave="hideTip()"></div>
+
+              <div class="ambulance-dot" id="amb1" style="top:52%;left:35%"></div>
+              <div class="ambulance-dot" id="amb2" style="top:38%;left:60%"></div>
+
+              <div class="map-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Incident</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Hospital</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Ambulance</div>
+              </div>
+              <div class="map-tooltip" id="map-tooltip"></div>
+            </div>
+          </div>
+
+          <div class="alert-row">
+            <div class="alert-card">
+              <div class="alert-header">
+                <div class="alert-title"><i class="ti ti-alert-triangle"></i>NH-48, Gurgaon</div>
+                <span class="time-badge">4 min ago</span>
+              </div>
+              <div class="alert-body">Multi-vehicle collision. Bystander SOS triggered. Ambulance dispatched. Medanta pre-alerted.</div>
+              <div class="alert-status"><i class="ti ti-check" style="font-size:13px"></i>Family notified via Vahan API</div>
+            </div>
+            <div class="alert-card">
+              <div class="alert-header">
+                <div class="alert-title"><i class="ti ti-alert-triangle"></i>Ring Road, Delhi</div>
+                <span class="time-badge">11 min ago</span>
+              </div>
+              <div class="alert-body">Two-wheeler accident. Auto crash detection triggered. AIIMS Delhi alerted. First aid active on scene.</div>
+              <div class="alert-status"><i class="ti ti-ambulance" style="font-size:13px"></i>Ambulance en route — 3 min ETA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOS SCREEN -->
+      <div class="screen" id="screen-sos">
+        <div class="sos-screen">
+          <div class="sos-location-bar">
+            <div class="loc-row"><i class="ti ti-map-pin"></i><span>Location detected: <strong>Outer Ring Road, New Delhi</strong></span></div>
+            <div class="loc-chips">
+              <span class="loc-chip">GPS active</span>
+              <span class="loc-chip">4 hospitals nearby</span>
+              <span class="loc-chip">2 ambulances available</span>
+            </div>
+          </div>
+
+          <div class="sos-btn-area">
+            <div class="sos-btn-ring">
+              <div class="sos-ring sos-ring-1"></div>
+              <div class="sos-ring sos-ring-2"></div>
+              <button class="sos-btn" onclick="triggerSOS()" aria-label="Trigger SOS emergency alert">
+                <i class="ti ti-sos"></i>
+                <span class="sos-btn-label">SOS</span>
+              </button>
+            </div>
+            <span class="sos-hint">Tap to activate full emergency chain</span>
+          </div>
+
+          <div class="sos-modes">
+            <div class="mode-card" onclick="selectMode(this)"><i class="ti ti-user"></i><div class="mode-title">Bystander</div><div class="mode-desc">I witnessed an accident</div></div>
+            <div class="mode-card selected" onclick="selectMode(this)"><i class="ti ti-car-crash"></i><div class="mode-title">Auto-detect</div><div class="mode-desc">Crash sensor triggered</div></div>
+            <div class="mode-card" onclick="selectMode(this)"><i class="ti ti-armchair"></i><div class="mode-title">Passenger</div><div class="mode-desc">I'm in the vehicle</div></div>
+          </div>
+
+          <div class="vahan-box">
+            <div class="vahan-title"><i class="ti ti-car"></i>Vehicle-based Family Notify</div>
+            <div class="vahan-row">
+              <input type="text" id="vahan-input" placeholder="DL 01 AB 1234" maxlength="13"
+                onkeydown="if(event.key==='Enter')lookupVahan()"/>
+              <button class="vahan-btn" onclick="lookupVahan()">Look up</button>
+            </div>
+            <div class="vahan-result" id="vahan-result"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIRST AID -->
+      <div class="screen" id="screen-firstaid">
+        <div class="firstaid-screen">
+          <div class="fa-heading">Select injury type to get AI-guided first aid steps:</div>
+          <div class="injury-select">
+            <div class="inj-card selected" onclick="selectInjury('bleeding',this)"><i class="ti ti-droplet"></i><span>Bleeding</span></div>
+            <div class="inj-card" onclick="selectInjury('fracture',this)"><i class="ti ti-bone"></i><span>Fracture</span></div>
+            <div class="inj-card" onclick="selectInjury('unconscious',this)"><i class="ti ti-zzz"></i><span>Unconscious</span></div>
+            <div class="inj-card" onclick="selectInjury('burn',this)"><i class="ti ti-flame"></i><span>Burns</span></div>
+          </div>
+          <div class="steps-container">
+            <div class="steps-header">
+              <span class="steps-header-title" id="steps-title">Bleeding — first aid steps</span>
+              <span class="steps-hint">Tap steps to mark done</span>
+            </div>
+            <div class="steps-list" id="steps-list"></div>
+            <div class="disclaimer">
+              <i class="ti ti-info-circle"></i>
+              AI-generated guidance. Call 112 immediately. Does not replace professional medical care.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SOS OVERLAY -->
+  <div class="sos-overlay" id="sos-overlay">
+    <div class="sos-modal">
+      <div class="sos-modal-icon"><i class="ti ti-sos"></i></div>
+      <div class="sos-modal-title">Emergency chain activated</div>
+      <div class="sos-modal-sub">Coordinating response in real-time</div>
+      <div class="sos-steps-display" id="sos-steps-display"></div>
+      <button class="close-btn" onclick="closeSOS()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIRST_AID = {
+  bleeding: {
+    title: 'Bleeding — first aid steps',
+    steps: [
+      {t:'Apply direct pressure',s:'Use a clean cloth or clothing. Press firmly on the wound.'},
+      {t:'Elevate the injured area',s:'Raise the bleeding limb above heart level if possible.'},
+      {t:'Do not remove the cloth',s:'If blood soaks through, add more layers on top.'},
+      {t:'Apply tourniquet if severe',s:'2–3 inches above the wound. Note the time applied.'},
+      {t:'Keep victim still and calm',s:'Reassure them. Help is on the way.'}
+    ]
+  },
+  fracture: {
+    title: 'Fracture — first aid steps',
+    steps: [
+      {t:'Do not move the victim',s:'Unless there is immediate danger like fire or traffic.'},
+      {t:'Immobilize the injured area',s:'Use rolled clothing or sticks as makeshift splints.'},
+      {t:'Stop any bleeding first',s:'Apply gentle pressure around (not on) the wound.'},
+      {t:'Apply ice if available',s:'Wrapped in cloth — never directly on skin.'},
+      {t:'Keep victim warm and still',s:'Shock is common after fractures. Cover with a jacket.'}
+    ]
+  },
+  unconscious: {
+    title: 'Unconscious victim — first aid steps',
+    steps: [
+      {t:'Check responsiveness',s:'Tap shoulders firmly and call out loudly.'},
+      {t:'Check for breathing',s:'Look for chest rise. Listen for breath sounds. 10 seconds.'},
+      {t:'Start CPR if not breathing',s:'30 chest compressions, 2 rescue breaths. Repeat.'},
+      {t:'Recovery position if breathing',s:'Turn on side to prevent choking. Keep airway open.'},
+      {t:'Do not leave victim alone',s:'Stay until ambulance arrives. Monitor breathing.'}
+    ]
+  },
+  burn: {
+    title: 'Burns — first aid steps',
+    steps: [
+      {t:'Cool the burn immediately',s:'Run cool (not cold) water over burn for 10–20 minutes.'},
+      {t:'Remove tight items nearby',s:'Rings, watches, belts — before swelling starts.'},
+      {t:'Do not burst any blisters',s:'They protect against infection.'},
+      {t:'Cover loosely',s:'Use a clean non-fluffy material like cling film or a bag.'},
+      {t:'Do not apply creams or butter',s:'These trap heat and worsen the burn.'}
+    ]
+  }
+};
+
+const SOS_SEQUENCE = [
+  {icon:'ti-map-pin',text:'GPS location captured — Outer Ring Road, New Delhi',color:'#00C4A0'},
+  {icon:'ti-stethoscope',text:'Injury assessed — Claude AI processing...',color:'#00C4A0'},
+  {icon:'ti-building-hospital',text:'Nearest hospital alerted — AIIMS Delhi (3.2 km)',color:'#00C4A0'},
+  {icon:'ti-ambulance',text:'Ambulance dispatched — ETA 7 minutes',color:'#00CC7A'},
+  {icon:'ti-phone-call',text:'Family notified via Vahan API — SMS sent to +91 98XXX XXXXX',color:'#00CC7A'},
+  {icon:'ti-first-aid-kit',text:'First aid guide activated on your screen',color:'#00E0B8'}
+];
+
+const VAHAN_DATA = {
+  'DL01AB1234': {owner:'Rahul Sharma',vehicle:'Maruti Swift 2021',contact:'+91 98107 XXXXX',status:'Notified'},
+  'HR26BX5678': {owner:'Priya Verma',vehicle:'Honda Activa 2022',contact:'+91 99100 XXXXX',status:'Notified'},
+  'UP16CG9012': {owner:'Amit Kumar',vehicle:'Hyundai i20 2020',contact:'+91 97300 XXXXX',status:'Notified'},
+};
+
+function switchScreen(id, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  el.classList.add('active');
+  const titles = {dashboard:'Live Dashboard', sos:'SOS Trigger', firstaid:'First Aid Guide'};
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+}
+
+function showTip(e, text) {
+  const tip = document.getElementById('map-tooltip');
+  tip.style.display = 'block';
+  tip.innerHTML = text.replace(/\n/g,'<br>');
+  const rect = document.getElementById('map-body').getBoundingClientRect();
+  const x = e.clientX - rect.left + 12;
+  const y = e.clientY - rect.top + 12;
+  tip.style.left = Math.min(x, rect.width - 160) + 'px';
+  tip.style.top = Math.min(y, rect.height - 70) + 'px';
+}
+function hideTip() { document.getElementById('map-tooltip').style.display = 'none'; }
+
+function triggerSOS() {
+  const overlay = document.getElementById('sos-overlay');
+  const stepsDiv = document.getElementById('sos-steps-display');
+  overlay.style.display = 'flex';
+  stepsDiv.innerHTML = '';
+  SOS_SEQUENCE.forEach((s, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'sos-step-row';
+      el.innerHTML = `<i class="ti ${s.icon}" style="color:${s.color}"></i><span>${s.text}</span>`;
+      stepsDiv.appendChild(el);
+    }, i * 700);
+  });
+}
+function closeSOS() { document.getElementById('sos-overlay').style.display = 'none'; }
+
+function selectMode(el) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function lookupVahan() {
+  const raw = document.getElementById('vahan-input').value.toUpperCase().replace(/\s/g,'');
+  const key = raw.length > 0 ? (Object.keys(VAHAN_DATA).find(k => k.replace(/\s/g,'') === raw) || null) : null;
+  const res = document.getElementById('vahan-result');
+  if (key) {
+    const d = VAHAN_DATA[key];
+    res.style.background = '';
+    res.style.border = '';
+    res.style.color = '';
+    res.innerHTML = `<strong style="color:var(--text)">${d.owner}</strong> &nbsp;·&nbsp; ${d.vehicle}<br><span style="color:var(--text3)">Emergency contact:</span> ${d.contact} &nbsp;<span style="background:var(--green-dim);color:var(--green);border:1px solid rgba(0,204,122,0.25);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600">${d.status}</span>`;
+    res.style.display = 'block';
+  } else if (raw.length > 0) {
+    res.innerHTML = '<i class="ti ti-alert-circle" style="color:var(--orange);font-size:13px;vertical-align:-2px"></i> Vehicle not found in Vahan database. Hospital will initiate family tracing protocol.';
+    res.style.background = 'rgba(255,122,47,0.08)';
+    res.style.border = '1px solid rgba(255,122,47,0.2)';
+    res.style.color = 'var(--text2)';
+    res.style.display = 'block';
+  }
+}
+
+function selectInjury(type, el) {
+  document.querySelectorAll('.inj-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderSteps(type);
+}
+
+function renderSteps(type) {
+  const data = FIRST_AID[type];
+  document.getElementById('steps-title').textContent = data.title;
+  const list = document.getElementById('steps-list');
+  list.innerHTML = data.steps.map((s, i) =>
+    `<div class="step-item" onclick="toggleStep(this)" role="button" aria-pressed="false">
+      <div class="step-num">${i+1}</div>
+      <div><div class="step-text">${s.t}</div><div class="step-sub">${s.s}</div></div>
+    </div>`
+  ).join('');
+}
+
+function toggleStep(el) {
+  el.classList.toggle('step-done');
+  const num = el.querySelector('.step-num');
+  if (el.classList.contains('step-done')) {
+    num.innerHTML = '<i class="ti ti-check" style="font-size:12px"></i>';
+  } else {
+    const idx = Array.from(el.parentNode.children).indexOf(el) + 1;
+    num.textContent = idx;
+  }
+}
+
+renderSteps('bleeding');
+
+let t = 0;
+setInterval(() => {
+  t++;
+  const a1 = document.getElementById('amb1');
+  const a2 = document.getElementById('amb2');
+  if (a1) { const x = 35 + Math.sin(t*0.05)*3; const y = 52 + Math.cos(t*0.04)*2; a1.style.left=x+'%'; a1.style.top=y+'%'; }
+  if (a2) { const x = 60 + Math.sin(t*0.04+1)*2; const y = 38 + Math.cos(t*0.05+1)*2; a2.style.left=x+'%'; a2.style.top=y+'%'; }
+}, 100);
+</script>
+</body>
+</html>
